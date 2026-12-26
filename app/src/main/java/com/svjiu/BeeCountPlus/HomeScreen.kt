@@ -83,9 +83,9 @@ fun HomeScreen() {
     var tab by remember { mutableStateOf(0) }
     val appVersion = remember {
         try {
-            ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "1.0.1"
+            ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "1.0.2"
         } catch (e: Exception) {
-            "1.0.1"
+            "1.0.2"
         }
     }
     var serviceEnabled by remember { mutableStateOf(ShotAccessibilityService.isServiceEnabled(ctx)) }
@@ -105,6 +105,51 @@ fun HomeScreen() {
 
     val summaryColor = MiuixTheme.colorScheme.onSurfaceVariantSummary
     val primary = MiuixTheme.colorScheme.primary
+
+    // 更新状态
+    var updateBusy by remember { mutableStateOf(false) }
+    var updateText by remember { mutableStateOf("") }
+    var updateColor by remember { mutableStateOf(summaryColor) }
+    var foundUpdate by remember { mutableStateOf<UpdateInfo?>(null) }
+    var showUpdateDialog by remember { mutableStateOf(false) }
+
+    fun checkUpdate(auto: Boolean = false) {
+        if (updateBusy) return
+        scope.launch {
+            updateBusy = true
+            if (!auto) {
+                updateText = "正在检查更新…"
+                updateColor = summaryColor
+            }
+            foundUpdate = null
+            val result = withContext(Dispatchers.IO) { UpdateChecker.check(ctx) }
+            updateBusy = false
+            when (result) {
+                is UpdateResult.Newer -> {
+                    foundUpdate = result.info
+                    showUpdateDialog = true
+                    updateText = "发现新版本 v${result.info.version}（当前 v$appVersion · ${result.info.source}）"
+                    updateColor = primary
+                }
+                UpdateResult.Latest -> {
+                    updateText = if (auto) "" else "已是最新版本（v$appVersion）"
+                    updateColor = OkColor
+                }
+                is UpdateResult.Failed -> {
+                    updateText = if (auto) "" else "检查失败：${result.reason}"
+                    updateColor = ErrColor
+                }
+            }
+        }
+    }
+
+    // 每次启动自动检查一次更新（失败时静默）
+    LaunchedEffect(Unit) {
+        if (!UpdateAutoCheck.checkedThisProcess) {
+            UpdateAutoCheck.checkedThisProcess = true
+            checkUpdate(auto = true)
+        }
+    }
 
     // 每秒刷新服务状态、权限与日志
     LaunchedEffect(Unit) {
@@ -772,7 +817,7 @@ fun HomeScreen() {
                                 )
                                 Spacer(Modifier.height(6.dp))
                                 Text(
-                                    text = "版本 v$appVersion · MIT License · 无 INTERNET 权限，不联网",
+                                    text = "版本 v$appVersion · MIT License · 仅更新时联网，不收集或上传任何数据",
                                     fontSize = 12.sp,
                                     color = summaryColor
                                 )
@@ -781,6 +826,52 @@ fun HomeScreen() {
                                     text = "背部轻敲（静音）→ 自动截屏 → 定向分享给蜜蜂记账。平时不读取屏幕内容，也不常驻监控页面。",
                                     fontSize = 12.sp,
                                     lineHeight = 17.sp,
+                                    color = summaryColor
+                                )
+                                Spacer(Modifier.height(12.dp))
+                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    AboutPillButton(
+                                        text = "项目主页",
+                                        primary = false,
+                                        onClick = { openWeb(ctx, AboutInfo.REPO_URL) },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    AboutPillButton(
+                                        text = if (updateBusy) "检查中…" else "检查更新",
+                                        primary = true,
+                                        onClick = { checkUpdate() },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                                if (updateText.isNotEmpty()) {
+                                    Spacer(Modifier.height(8.dp))
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(
+                                            text = updateText,
+                                            fontSize = 12.sp,
+                                            lineHeight = 17.sp,
+                                            color = updateColor,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        val info = foundUpdate
+                                        if (info != null) {
+                                            Text(
+                                                text = "查看更新 ›",
+                                                fontSize = 12.sp,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = primary,
+                                                modifier = Modifier
+                                                    .clickable { showUpdateDialog = true }
+                                                    .padding(start = 8.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                                Spacer(Modifier.height(6.dp))
+                                Text(
+                                    text = "检查更新只访问 Gitee / GitHub Releases 获取版本号与更新说明，下载安装包时也仅访问对应 Release，不上传任何本机数据。",
+                                    fontSize = 11.sp,
+                                    lineHeight = 16.sp,
                                     color = summaryColor
                                 )
                             }
@@ -833,7 +924,7 @@ fun HomeScreen() {
                                 )
                                 Spacer(Modifier.height(4.dp))
                                 Text(
-                                    text = "更新方式：到 GitHub 或 Gitee 的 Releases 页面下载最新 APK，直接覆盖安装（同一签名）。本应用不申请网络权限，因此不在 App 内联网检查更新。",
+                                    text = "更新方式：点上方「检查更新」在 App 内下载并覆盖安装；也可以到 GitHub / Gitee 的 Releases 页面手动下载最新 APK（同一签名）。",
                                     fontSize = 11.sp,
                                     lineHeight = 16.sp,
                                     color = summaryColor
@@ -851,7 +942,7 @@ fun HomeScreen() {
                                 Spacer(Modifier.height(4.dp))
                                 AboutCreditRow(
                                     title = "LedgerBoost 记账增强",
-                                    body = "通用版：支持 Like记账快捷指令、截屏分享、自定义目标包名",
+                                    body = "通用版：支持多种记账软件、截屏分享与自定义目标包名",
                                     onClick = { openWeb(ctx, "https://github.com/mohanli1/LedgerBoost") }
                                 )
                                 AboutCreditRow(
@@ -897,6 +988,17 @@ fun HomeScreen() {
             }
         }
     }
+
+    if (showUpdateDialog) {
+        val info = foundUpdate
+        if (info != null) {
+            UpdateDialog(
+                info = info,
+                currentVersion = appVersion,
+                onDismiss = { showUpdateDialog = false }
+            )
+        }
+    }
 }
 
 private fun openWeb(ctx: Context, url: String) {
@@ -904,6 +1006,33 @@ private fun openWeb(ctx: Context, url: String) {
         ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     } catch (e: Exception) {
         Toast.makeText(ctx, "没有可打开链接的应用", Toast.LENGTH_SHORT).show()
+    }
+}
+
+@Composable
+private fun AboutPillButton(
+    text: String,
+    primary: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .height(44.dp)
+            .clip(RoundedCornerShape(50))
+            .background(
+                if (primary) MiuixTheme.colorScheme.primary
+                else MiuixTheme.colorScheme.surfaceContainerHigh
+            )
+            .clickable { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = text,
+            fontSize = 14.sp,
+            fontWeight = if (primary) FontWeight.SemiBold else FontWeight.Medium,
+            color = if (primary) Color.White else MiuixTheme.colorScheme.onSurface
+        )
     }
 }
 

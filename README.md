@@ -49,7 +49,8 @@
 
 ## 权限与隐私
 
-- **没有 `INTERNET` 权限**，不联网、不上传截图或任何数据
+- `INTERNET` 权限仅用于 App 内检查更新和下载安装包（访问 GitHub / Gitee Releases），不上传截图或任何数据
+- `REQUEST_INSTALL_PACKAGES` 仅用于下载更新后调起系统安装器，需要用户授权「安装未知应用」
 - 无障碍用途：
   - 接收系统铃声模式变化广播
   - 调用系统截屏接口
@@ -70,9 +71,9 @@
 ## 和 LedgerBoost 的关系
 
 - **BeeCountPlus**：蜜蜂记账专属精简版，固定分享图片给 `com.svjiu.beecount`
-- **LedgerBoost**：[通用版](https://github.com/mohanli1/LedgerBoost)，支持 Like记账快捷指令、截屏分享、自定义目标包名
+- **LedgerBoost**：[通用版](https://github.com/mohanli1/LedgerBoost)，支持多种记账软件、截屏分享与自定义目标包名
 
-只用蜜蜂记账的话装 BeeCountPlus 即可；需要多记账 App 或 Like记账，用 LedgerBoost。
+只用蜜蜂记账的话装 BeeCountPlus 即可；需要适配其他记账软件时用 LedgerBoost。
 
 ## 下载
 
@@ -80,21 +81,31 @@
 - Gitee 镜像：https://gitee.com/mohanli1/bee-count-plus
 - Gitee Releases：https://gitee.com/mohanli1/bee-count-plus/releases
 
-当前版本：`v1.0.1`  
-APK SHA-256：`620584eab15756f1f63f1c9eef1986b653484366c69103d5e54a5c37de8ab0e5`
+当前版本：`v1.0.2`  
+APK SHA-256：`cb6a90134c54a59c895f6ac904790d57c661ceab6cf2b0ce7d5af2aed58ff484`
 
 ## 更新方式
 
-- **直接在 App 里更新**：打开「关于」页 → 点「GitHub 下载」或「Gitee 下载」→ 在系统浏览器打开 Releases 页面，下载最新 APK 覆盖安装
-- **手动更新**：到上方的 Releases 页面下载新版 APK 覆盖安装（同一签名，不需要卸载旧版）
-- 本应用不申请 `INTERNET` 权限，因此**不在 App 内联网检查更新**
+- **App 内更新**：打开「关于」页 → 点「检查更新」→ 发现新版本后点「App 内下载」，下载完成自动调起系统安装器（首次需要允许「安装未知应用」）
+- 启动 App 时也会自动检查一次更新，发现新版本才弹窗，检查失败时静默
+- 也可以点「GitHub 下载 / Gitee 下载」用浏览器打开 Releases，或手动下载新版 APK 覆盖安装（同一签名）
+- 检查更新只访问 Gitee / GitHub Releases，不上传任何本机数据
 
 ## 更新日志
+
+### v1.0.2 (3)
+
+- 新增 App 内检查更新与下载安装：
+  - 关于页「检查更新」，可 App 内下载并调起系统安装器
+  - 启动时自动检查一次（失败时静默）
+  - 保留「项目主页」「GitHub / Gitee 下载」入口
+- 权限变化：新增 `INTERNET`（仅更新用）与 `REQUEST_INSTALL_PACKAGES`
+- 清理与通用版相关的多余文案（本应用为蜜蜂记账专版）
 
 ### v1.0.1 (2)
 
 - 新增「关于」页：
-  - 版本号、MIT 协议、无网络权限说明
+  - 版本号、MIT 协议与联网说明
   - GitHub 与 Gitee 仓库、Releases 下载、Issues、邮箱反馈链接
   - 更新方式说明
   - 致谢（XiaoMiBackTapHTTP、Miuix、Shizuku、蜜蜂记账）
@@ -112,8 +123,8 @@ v1.0.0 使用作者签名（与 QuickGesturePlus 相同证书）：
 - 证书 SHA-256：`a511d458487825b9daa9185720ce8a9478fb2ec6dace61519e0f0aeb6ce2b23d`
 
 ```bash
-apksigner verify --print-certs BeeCountPlus-v1.0.1-release.apk
-sha256sum BeeCountPlus-v1.0.1-release.apk
+apksigner verify --print-certs BeeCountPlus-v1.0.2-release.apk
+sha256sum BeeCountPlus-v1.0.2-release.apk
 ```
 
 仓库不包含签名密钥。自行构建时请在本地创建 `keystore.properties`；没有该文件时构建出的 APK 未签名。
