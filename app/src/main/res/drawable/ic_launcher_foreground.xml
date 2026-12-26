@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 图标前景：取景框 + 小蜜蜂，表达「截屏 → 蜜蜂记账」 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- 取景框四角 -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M30,42 L30,33 L39,33 M69,33 L78,33 L78,42 M30,66 L30,75 L39,75 M69,75 L78,75 L78,66" />
+
+    <!-- 触角 -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:pathData="M50,35 C49,31 48,29 46,28 M58,35 C59,31 60,29 62,28" />
+
+    <!-- 翅膀 -->
+    <path
+        android:fillColor="#E6FFFFFF"
+        android:pathData="M48,48 C42,40 33,41 33,48 C33,55 42,56 48,52 Z" />
+    <path
+        android:fillColor="#E6FFFFFF"
+        android:pathData="M60,48 C66,40 75,41 75,48 C75,55 66,56 60,52 Z" />
+
+    <!-- 身体（椭圆 + 橙色条纹，条纹裁剪在椭圆内） -->
+    <group>
+        <clip-path android:pathData="M42,60 a12,15 0 1,0 24,0 a12,15 0 1,0 -24,0" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M40,44 h28 v34 h-28 z" />
+        <path
+            android:fillColor="@android:color/transparent"
+            android:strokeColor="#F4810C"
+            android:strokeWidth="3.2"
+            android:pathData="M42,56 L66,56 M42,64 L66,64 M42,71 L66,71" />
+    </group>
+
+    <!-- 头部 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M46,40 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0" />
+</vector>

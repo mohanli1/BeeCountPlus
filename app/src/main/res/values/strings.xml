@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BeeCountPlus</string>
+    <string name="accessibility_service_description">监听背部轻敲触发的静音事件，自动截屏并发送给蜜蜂记账。仅使用系统截屏接口，不读取屏幕文本内容、不申请网络权限；同时记录音量键与系统界面窗口，用于区分手动静音。</string>
+</resources>
