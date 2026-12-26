@@ -77,7 +77,8 @@
 ## 下载
 
 - GitHub Releases：https://github.com/mohanli1/BeeCountPlus/releases
-- Gitee 镜像：暂未发布
+- Gitee 镜像：https://gitee.com/mohanli1/bee-count-plus
+- Gitee Releases：https://gitee.com/mohanli1/bee-count-plus/releases
 
 当前版本：`v1.0.0`  
 APK SHA-256：`6337109a66afc7fe33f5d6d7839f69586d3316f9c39e385355ef1066ed14bd40`
