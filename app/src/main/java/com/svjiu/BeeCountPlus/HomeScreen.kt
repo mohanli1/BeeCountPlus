@@ -81,6 +81,13 @@ fun HomeScreen() {
 
     // 运行状态
     var tab by remember { mutableStateOf(0) }
+    val appVersion = remember {
+        try {
+            ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "1.0.1"
+        } catch (e: Exception) {
+            "1.0.1"
+        }
+    }
     var serviceEnabled by remember { mutableStateOf(ShotAccessibilityService.isServiceEnabled(ctx)) }
     var events by remember { mutableStateOf(ShotAccessibilityService.getEvents()) }
     var popupItem by remember { mutableStateOf(PermissionChecks.backgroundPopup(ctx)) }
@@ -284,7 +291,7 @@ fun HomeScreen() {
                 .padding(padding)
         ) {
             SegmentedTabs(
-                tabs = listOf("概览", "保活", "日志"),
+                tabs = listOf("概览", "保活", "日志", "关于"),
                 selected = tab,
                 onSelect = { tab = it },
                 modifier = Modifier
@@ -682,7 +689,7 @@ fun HomeScreen() {
                         }
                     }
 
-                    else -> {
+                    2 -> {
                         // 日志
                         Card {
                             Column(Modifier.padding(16.dp)) {
@@ -747,9 +754,220 @@ fun HomeScreen() {
                             }
                         }
                     }
+
+                    else -> {
+                        // 关于
+                        Card {
+                            Column(Modifier.padding(16.dp)) {
+                                Text(
+                                    text = "BeeCountPlus",
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    text = "蜜蜂截屏助手 · 第三方工具，非蜜蜂记账官方出品",
+                                    fontSize = 12.sp,
+                                    color = summaryColor
+                                )
+                                Spacer(Modifier.height(6.dp))
+                                Text(
+                                    text = "版本 v$appVersion · MIT License · 无 INTERNET 权限，不联网",
+                                    fontSize = 12.sp,
+                                    color = summaryColor
+                                )
+                                Spacer(Modifier.height(8.dp))
+                                Text(
+                                    text = "背部轻敲（静音）→ 自动截屏 → 定向分享给蜜蜂记账。平时不读取屏幕内容，也不常驻监控页面。",
+                                    fontSize = 12.sp,
+                                    lineHeight = 17.sp,
+                                    color = summaryColor
+                                )
+                            }
+                        }
+
+                        Card {
+                            Column(Modifier.padding(16.dp)) {
+                                Text(
+                                    text = "开源与更新",
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    text = "本应用以 MIT 协议开源，欢迎提交 Issue 与 PR。",
+                                    fontSize = 12.sp,
+                                    lineHeight = 17.sp,
+                                    color = summaryColor
+                                )
+                                Spacer(Modifier.height(6.dp))
+                                AboutLinkRow(
+                                    label = "开源仓库",
+                                    value = "github.com/mohanli1/BeeCountPlus",
+                                    onClick = { openWeb(ctx, "https://github.com/mohanli1/BeeCountPlus") }
+                                )
+                                AboutLinkRow(
+                                    label = "国内镜像",
+                                    value = "gitee.com/mohanli1/bee-count-plus",
+                                    onClick = { openWeb(ctx, "https://gitee.com/mohanli1/bee-count-plus") }
+                                )
+                                AboutLinkRow(
+                                    label = "GitHub 下载",
+                                    value = "最新版本与更新说明",
+                                    onClick = { openWeb(ctx, "https://github.com/mohanli1/BeeCountPlus/releases") }
+                                )
+                                AboutLinkRow(
+                                    label = "Gitee 下载",
+                                    value = "国内镜像 Releases",
+                                    onClick = { openWeb(ctx, "https://gitee.com/mohanli1/bee-count-plus/releases") }
+                                )
+                                AboutLinkRow(
+                                    label = "问题反馈",
+                                    value = "GitHub / Gitee Issues",
+                                    onClick = { openWeb(ctx, "https://github.com/mohanli1/BeeCountPlus/issues") }
+                                )
+                                AboutLinkRow(
+                                    label = "邮箱反馈",
+                                    value = "mohanlii@qq.com",
+                                    onClick = { openWeb(ctx, "mailto:mohanlii@qq.com") }
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    text = "更新方式：到 GitHub 或 Gitee 的 Releases 页面下载最新 APK，直接覆盖安装（同一签名）。本应用不申请网络权限，因此不在 App 内联网检查更新。",
+                                    fontSize = 11.sp,
+                                    lineHeight = 16.sp,
+                                    color = summaryColor
+                                )
+                            }
+                        }
+
+                        Card {
+                            Column(Modifier.padding(16.dp)) {
+                                Text(
+                                    text = "我的其他项目",
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                AboutCreditRow(
+                                    title = "LedgerBoost 记账增强",
+                                    body = "通用版：支持 Like记账快捷指令、截屏分享、自定义目标包名",
+                                    onClick = { openWeb(ctx, "https://github.com/mohanli1/LedgerBoost") }
+                                )
+                                AboutCreditRow(
+                                    title = "QuickGesturePlus 快捷手势+",
+                                    body = "HyperOS 快捷手势与静音触发基础工具",
+                                    onClick = { openWeb(ctx, "https://github.com/mohanli1/QuickGesturePlus") }
+                                )
+                            }
+                        }
+
+                        Card {
+                            Column(Modifier.padding(16.dp)) {
+                                Text(
+                                    text = "特别致谢",
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                AboutCreditRow(
+                                    title = "XiaoMiBackTapHTTP",
+                                    body = "JiXiangKing80（MIT）\n「背部轻敲绑定静音 → 无障碍监听铃声」的原始思路",
+                                    onClick = { openWeb(ctx, "https://github.com/JiXiangKing80/XiaoMiBackTapHTTP") }
+                                )
+                                AboutCreditRow(
+                                    title = "Miuix for Android",
+                                    body = "HyperOS 风格的 Jetpack Compose 界面组件库",
+                                    onClick = { openWeb(ctx, "https://github.com/miuix-kotlin-multiplatform/miuix") }
+                                )
+                                AboutCreditRow(
+                                    title = "Shizuku",
+                                    body = "RikkaApps（Apache-2.0）\n可选的后台保活授权框架",
+                                    onClick = { openWeb(ctx, "https://github.com/RikkaApps/Shizuku") }
+                                )
+                                AboutCreditRow(
+                                    title = "蜜蜂记账 BeeCount",
+                                    body = "感谢其提供的图片识别与分享入口；本应用与其官方无关，也不修改其数据",
+                                    onClick = null
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
+    }
+}
+
+private fun openWeb(ctx: Context, url: String) {
+    try {
+        ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    } catch (e: Exception) {
+        Toast.makeText(ctx, "没有可打开链接的应用", Toast.LENGTH_SHORT).show()
+    }
+}
+
+@Composable
+private fun AboutLinkRow(label: String, value: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() }
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = label,
+            fontSize = 13.sp,
+            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+            modifier = Modifier.width(84.dp)
+        )
+        Text(
+            text = value,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Medium,
+            color = MiuixTheme.colorScheme.primary,
+            modifier = Modifier.weight(1f)
+        )
+        Text(
+            text = "›",
+            fontSize = 18.sp,
+            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+        )
+    }
+}
+
+@Composable
+private fun AboutCreditRow(title: String, body: String, onClick: (() -> Unit)?) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
+            .padding(vertical = 7.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = title,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium,
+                color = MiuixTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
+            )
+            if (onClick != null) {
+                Text(
+                    text = "›",
+                    fontSize = 16.sp,
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                )
+            }
+        }
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text = body,
+            fontSize = 11.sp,
+            lineHeight = 16.sp,
+            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+        )
     }
 }
 

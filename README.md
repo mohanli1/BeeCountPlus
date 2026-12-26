@@ -80,8 +80,29 @@
 - Gitee 镜像：https://gitee.com/mohanli1/bee-count-plus
 - Gitee Releases：https://gitee.com/mohanli1/bee-count-plus/releases
 
-当前版本：`v1.0.0`  
-APK SHA-256：`6337109a66afc7fe33f5d6d7839f69586d3316f9c39e385355ef1066ed14bd40`
+当前版本：`v1.0.1`  
+APK SHA-256：`620584eab15756f1f63f1c9eef1986b653484366c69103d5e54a5c37de8ab0e5`
+
+## 更新方式
+
+- **直接在 App 里更新**：打开「关于」页 → 点「GitHub 下载」或「Gitee 下载」→ 在系统浏览器打开 Releases 页面，下载最新 APK 覆盖安装
+- **手动更新**：到上方的 Releases 页面下载新版 APK 覆盖安装（同一签名，不需要卸载旧版）
+- 本应用不申请 `INTERNET` 权限，因此**不在 App 内联网检查更新**
+
+## 更新日志
+
+### v1.0.1 (2)
+
+- 新增「关于」页：
+  - 版本号、MIT 协议、无网络权限说明
+  - GitHub 与 Gitee 仓库、Releases 下载、Issues、邮箱反馈链接
+  - 更新方式说明
+  - 致谢（XiaoMiBackTapHTTP、Miuix、Shizuku、蜜蜂记账）
+  - 作者其他项目：LedgerBoost、QuickGesturePlus
+
+### v1.0.0 (1)
+
+- 首个公开版本
 
 ## 签名校验
 
@@ -91,8 +112,8 @@ v1.0.0 使用作者签名（与 QuickGesturePlus 相同证书）：
 - 证书 SHA-256：`a511d458487825b9daa9185720ce8a9478fb2ec6dace61519e0f0aeb6ce2b23d`
 
 ```bash
-apksigner verify --print-certs BeeCountPlus-v1.0.0-release.apk
-sha256sum BeeCountPlus-v1.0.0-release.apk
+apksigner verify --print-certs BeeCountPlus-v1.0.1-release.apk
+sha256sum BeeCountPlus-v1.0.1-release.apk
 ```
 
 仓库不包含签名密钥。自行构建时请在本地创建 `keystore.properties`；没有该文件时构建出的 APK 未签名。
