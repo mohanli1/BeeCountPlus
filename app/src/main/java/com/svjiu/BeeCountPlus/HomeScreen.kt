@@ -75,6 +75,7 @@ fun HomeScreen() {
     var trigger by remember { mutableStateOf(AppPrefs.isTriggerEnabled(ctx)) }
     var vibrateCompat by remember { mutableStateOf(AppPrefs.isVibrateCompatEnabled(ctx)) }
     var manualGuard by remember { mutableStateOf(AppPrefs.isManualGuardEnabled(ctx)) }
+    var sourcePackage by remember { mutableStateOf(AppPrefs.isSourcePackageEnabled(ctx)) }
     var delayMs by remember { mutableStateOf(AppPrefs.getDelayMs(ctx)) }
     var maxEdge by remember { mutableStateOf(AppPrefs.getMaxEdge(ctx)) }
     var quality by remember { mutableStateOf(AppPrefs.getQuality(ctx)) }
@@ -83,9 +84,9 @@ fun HomeScreen() {
     var tab by remember { mutableStateOf(0) }
     val appVersion = remember {
         try {
-            ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "1.0.2"
+            ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "1.0.3"
         } catch (e: Exception) {
-            "1.0.2"
+            "1.0.3"
         }
     }
     var serviceEnabled by remember { mutableStateOf(ShotAccessibilityService.isServiceEnabled(ctx)) }
@@ -491,6 +492,16 @@ fun HomeScreen() {
                                     onCheckedChange = {
                                         manualGuard = it
                                         AppPrefs.setManualGuardEnabled(ctx, it)
+                                    },
+                                    insideMargin = DpSize(0.dp, 12.dp)
+                                )
+                                SuperSwitch(
+                                    title = "附带来源应用（默认关闭）",
+                                    summary = "截屏分享时附带当前前台应用的包名（如微信、支付宝），供蜜蜂记账判断支付平台、补默认账户。只取包名，不读屏幕文字，不申请应用列表权限；接收方不支持时会直接忽略。",
+                                    checked = sourcePackage,
+                                    onCheckedChange = {
+                                        sourcePackage = it
+                                        AppPrefs.setSourcePackageEnabled(ctx, it)
                                     },
                                     insideMargin = DpSize(0.dp, 12.dp)
                                 )

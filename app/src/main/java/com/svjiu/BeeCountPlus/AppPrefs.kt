@@ -14,6 +14,7 @@ object AppPrefs {
     private const val KEY_TRIGGER_ENABLED = "trigger_enabled"
     private const val KEY_VIBRATE_COMPAT = "vibrate_compat"
     private const val KEY_MANUAL_GUARD = "manual_guard"
+    private const val KEY_SOURCE_PACKAGE = "source_package_enabled"
     private const val KEY_DELAY_MS = "screenshot_delay_ms"
     private const val KEY_MAX_EDGE = "max_long_edge"
     private const val KEY_QUALITY = "jpeg_quality"
@@ -45,6 +46,14 @@ object AppPrefs {
 
     fun setManualGuardEnabled(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean(KEY_MANUAL_GUARD, enabled).apply()
+    }
+
+    // ── 附带来源应用：截屏时把前台应用包名带给蜜蜂（默认关闭） ──
+    fun isSourcePackageEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_SOURCE_PACKAGE, false)
+
+    fun setSourcePackageEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_SOURCE_PACKAGE, enabled).apply()
     }
 
     // ── 截屏延迟：等音量条消失，避免截进系统弹窗 ──

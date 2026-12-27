@@ -35,6 +35,7 @@ import kotlin.math.roundToInt
  *
  * 只使用系统截屏接口，不读取窗口文本（canRetrieveWindowContent=false），
  * 不申请网络权限；同时记录音量键与系统界面窗口，用来区分「手动静音」的误触。
+ * 截屏时把触发瞬间的前台应用包名作为 extra 一并带给蜜蜂，供其确定默认账户。
  */
 class ShotAccessibilityService : AccessibilityService() {
 
@@ -51,11 +52,30 @@ class ShotAccessibilityService : AccessibilityService() {
         /** 保留最近几张截图文件 */
         private const val KEEP_SHOTS = 3
 
+        /** 记录前台包名的时效：超过这个时间没有新的窗口切换就不再附带 */
+        private const val SOURCE_PKG_MAX_AGE_MS = 10 * 60 * 1000L
+
+        /**
+         * 附带来源应用包名的 extra。
+         * 蜜蜂接收端只按白名单映射到默认账户，未知包名直接忽略。
+         */
+        const val EXTRA_SOURCE_PACKAGE = "beecount_source_package"
+
         /** 这些包名出现窗口变化，说明用户在系统界面里操作（音量条、控制中心、电源菜单、锁屏） */
         private val SYSTEM_UI_PACKAGES = setOf(
             "com.android.systemui",
             "com.miui.securitycenter",
             "com.miui.powerkeeper"
+        )
+
+        /** 明显不属于支付场景的应用：不附带，避免误导接收端（未知包名仍照传，由接收端白名单判断） */
+        private val IGNORED_SOURCE_PACKAGES = setOf(
+            "com.miui.gallery",
+            "com.android.gallery3d",
+            "com.miui.fileexplorer",
+            "com.miui.mediaviewer",
+            "com.android.documentsui",
+            "com.android.fileexplorer"
         )
 
         /** 服务实例是否存活 */
@@ -128,6 +148,13 @@ class ShotAccessibilityService : AccessibilityService() {
     @Volatile private var lastSystemUiWindowTime = 0L
     @Volatile private var lastSystemUiPkg = ""
 
+    /** 最近一次前台应用包名（仅 TYPE_WINDOW_STATE_CHANGED，不读窗口内容） */
+    @Volatile private var lastForegroundPkg = ""
+    @Volatile private var lastForegroundAt = 0L
+
+    /** 当前输入法包名：输入法弹窗也会发窗口事件，不能当成来源应用 */
+    private var imePackage = ""
+
     /** 正在截屏/处理，防重入 */
     @Volatile private var inFlight = false
 
@@ -146,6 +173,7 @@ class ShotAccessibilityService : AccessibilityService() {
         EventLog.init(applicationContext)
         audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
         lastRingerMode = audioManager.ringerMode
+        imePackage = readImePackage()
 
         registerRingerModeReceiver()
         addEvent("服务已连接，当前铃声模式=${modeName(lastRingerMode)}")
@@ -182,7 +210,7 @@ class ShotAccessibilityService : AccessibilityService() {
 
     /**
      * 只记录窗口切包与音量键，用于区分「手动静音 / 系统界面操作」；
-     * 不读取任何窗口内容。
+     * 同时记录最近的前台应用包名（只取 event.packageName，不读任何窗口内容）。
      */
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null) return
@@ -190,10 +218,49 @@ class ShotAccessibilityService : AccessibilityService() {
             event.eventType != AccessibilityEvent.TYPE_WINDOWS_CHANGED
         ) return
         val pkg = event.packageName?.toString() ?: return
+        val now = SystemClock.elapsedRealtime()
         if (pkg in SYSTEM_UI_PACKAGES) {
-            lastSystemUiWindowTime = SystemClock.elapsedRealtime()
+            lastSystemUiWindowTime = now
             lastSystemUiPkg = pkg
+            return
         }
+        // 只有真正的窗口切换才算前台变化；WINDOWS_CHANGED 多为子窗口/悬浮窗，忽略
+        if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
+            pkg != packageName &&
+            pkg != imePackage
+        ) {
+            lastForegroundPkg = pkg
+            lastForegroundAt = now
+        }
+    }
+
+    /** 读取当前输入法包名（如 com.sohu.inputmethod.sogou/.SogouIME → com.sohu.inputmethod.sogou） */
+    private fun readImePackage(): String {
+        return try {
+            val id = Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
+            id?.substringBefore('/')?.takeIf { it.isNotBlank() } ?: ""
+        } catch (_: Exception) {
+            ""
+        }
+    }
+
+    /** 最近一次前台应用包名；过期、为空或明显非支付场景时返回 null */
+    private fun currentSourcePackage(): String? {
+        val pkg = lastForegroundPkg
+        if (pkg.isEmpty()) return null
+        if (SystemClock.elapsedRealtime() - lastForegroundAt > SOURCE_PKG_MAX_AGE_MS) return null
+        if (!isUsefulSourcePackage(pkg)) return null
+        return pkg
+    }
+
+    /** 过滤系统界面、自身、输入法、桌面、相册 / 文件管理器 */
+    private fun isUsefulSourcePackage(pkg: String): Boolean {
+        if (pkg == packageName) return false
+        if (pkg in SYSTEM_UI_PACKAGES || pkg in IGNORED_SOURCE_PACKAGES) return false
+        if (pkg == imePackage) return false
+        val lower = pkg.lowercase()
+        if (lower.contains("launcher") || lower.contains(".home") || pkg.endsWith(".home")) return false
+        return true
     }
 
     /** 记录音量键按下（配置里声明 flagRequestFilterKeyEvents）；只观察，不拦截按键 */
@@ -451,9 +518,13 @@ class ShotAccessibilityService : AccessibilityService() {
             addEvent("权限检查：后台弹出界面 ${popup.text}，拉起蜜蜂记账可能被系统拦截")
         }
 
+        // 默认关闭：只有用户在设置里开启「附带来源应用」时才带包名
+        val sourcePackage =
+            if (AppPrefs.isSourcePackageEnabled(this)) currentSourcePackage() else null
         val send = Intent(Intent.ACTION_SEND).apply {
             type = "image/jpeg"
             putExtra(Intent.EXTRA_STREAM, uri)
+            if (sourcePackage != null) putExtra(EXTRA_SOURCE_PACKAGE, sourcePackage)
             clipData = ClipData.newRawUri("screenshot", uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -461,7 +532,10 @@ class ShotAccessibilityService : AccessibilityService() {
         }
         try {
             startActivity(send)
-            addEvent("已发送给蜜蜂记账: ${file.name}（${file.length() / 1024} KB）")
+            addEvent(
+                "已发送给蜜蜂记账: ${file.name}（${file.length() / 1024} KB）" +
+                    (sourcePackage?.let { " 来源=$it" } ?: " 来源=未知")
+            )
         } catch (e: Exception) {
             addEvent("未找到蜜蜂记账（${AppPrefs.TARGET_PACKAGE}）或启动失败: ${e.javaClass.simpleName}")
             toast("未安装蜜蜂记账，或后台弹出被拦截")
