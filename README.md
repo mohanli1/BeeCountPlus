@@ -81,8 +81,8 @@
 - Gitee 镜像：https://gitee.com/mohanli1/bee-count-plus
 - Gitee Releases：https://gitee.com/mohanli1/bee-count-plus/releases
 
-当前版本：`v1.0.4`  
-APK SHA-256：`15d3fafc8035aac1f07d7985d8804e3309fc3862551818e8d45a6b30a72061b9`
+当前版本：`v1.0.5`  
+APK SHA-256：`4b39123f7b961949ce363f2c1652163891c7755df71d6fd6bdd5e93ed455e75a`
 
 ## 更新方式
 
@@ -92,6 +92,12 @@ APK SHA-256：`15d3fafc8035aac1f07d7985d8804e3309fc3862551818e8d45a6b30a72061b9`
 - 检查更新只访问 Gitee / GitHub Releases，不上传任何本机数据
 
 ## 更新日志
+
+### v1.0.5 (6)
+
+- 修复 App 内更新：
+  - 安装包按版本分别缓存，不再把旧版本缓存当成新版本安装
+  - 已下载后新增「重新下载安装包」，可清除缓存重新下载
 
 ### v1.0.4 (5)
 
@@ -135,8 +141,8 @@ v1.0.0 使用作者签名（与 QuickGesturePlus 相同证书）：
 - 证书 SHA-256：`a511d458487825b9daa9185720ce8a9478fb2ec6dace61519e0f0aeb6ce2b23d`
 
 ```bash
-apksigner verify --print-certs BeeCountPlus-v1.0.4-release.apk
-sha256sum BeeCountPlus-v1.0.4-release.apk
+apksigner verify --print-certs BeeCountPlus-v1.0.5-release.apk
+sha256sum BeeCountPlus-v1.0.5-release.apk
 ```
 
 仓库不包含签名密钥。自行构建时请在本地创建 `keystore.properties`；没有该文件时构建出的 APK 未签名。
