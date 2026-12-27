@@ -84,9 +84,9 @@ fun HomeScreen() {
     var tab by remember { mutableStateOf(0) }
     val appVersion = remember {
         try {
-            ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "1.0.5"
+            ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "1.0.6"
         } catch (e: Exception) {
-            "1.0.5"
+            "1.0.6"
         }
     }
     var serviceEnabled by remember { mutableStateOf(ShotAccessibilityService.isServiceEnabled(ctx)) }

@@ -81,8 +81,8 @@
 - Gitee 镜像：https://gitee.com/mohanli1/bee-count-plus
 - Gitee Releases：https://gitee.com/mohanli1/bee-count-plus/releases
 
-当前版本：`v1.0.5`  
-APK SHA-256：`4b39123f7b961949ce363f2c1652163891c7755df71d6fd6bdd5e93ed455e75a`
+当前版本：`v1.0.6`  
+APK SHA-256：`9c6189503e2bdf4f349b1be8940b67f1671ff19dd2dc25e592d72c2a09c8b9a1`
 
 ## 更新方式
 
@@ -92,6 +92,12 @@ APK SHA-256：`4b39123f7b961949ce363f2c1652163891c7755df71d6fd6bdd5e93ed455e75a`
 - 检查更新只访问 Gitee / GitHub Releases，不上传任何本机数据
 
 ## 更新日志
+
+### v1.0.6 (7)
+
+- 修复「附带来源应用」在 MIUI / HyperOS 上取到截图预览系统包名（`miui.systemui.plugin`）的问题
+  - `SYSTEM_UI_PACKAGES` 增加 `miui.systemui.plugin`
+  - `isUsefulSourcePackage()` 增加兜底：包名包含 `systemui` 一律不作为来源，避免系统界面覆盖原始应用包名
 
 ### v1.0.5 (6)
 
@@ -141,8 +147,8 @@ v1.0.0 使用作者签名（与 QuickGesturePlus 相同证书）：
 - 证书 SHA-256：`a511d458487825b9daa9185720ce8a9478fb2ec6dace61519e0f0aeb6ce2b23d`
 
 ```bash
-apksigner verify --print-certs BeeCountPlus-v1.0.5-release.apk
-sha256sum BeeCountPlus-v1.0.5-release.apk
+apksigner verify --print-certs BeeCountPlus-v1.0.6-release.apk
+sha256sum BeeCountPlus-v1.0.6-release.apk
 ```
 
 仓库不包含签名密钥。自行构建时请在本地创建 `keystore.properties`；没有该文件时构建出的 APK 未签名。
