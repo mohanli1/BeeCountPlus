@@ -84,9 +84,9 @@ fun HomeScreen() {
     var tab by remember { mutableStateOf(0) }
     val appVersion = remember {
         try {
-            ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "1.0.3"
+            ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "1.0.4"
         } catch (e: Exception) {
-            "1.0.3"
+            "1.0.4"
         }
     }
     var serviceEnabled by remember { mutableStateOf(ShotAccessibilityService.isServiceEnabled(ctx)) }
@@ -497,7 +497,7 @@ fun HomeScreen() {
                                 )
                                 SuperSwitch(
                                     title = "附带来源应用（默认关闭）",
-                                    summary = "截屏分享时附带当前前台应用的包名（如微信、支付宝），供蜜蜂记账判断支付平台、补默认账户。只取包名，不读屏幕文字，不申请应用列表权限；接收方不支持时会直接忽略。",
+                                    summary = "截屏分享时附带当前前台应用的包名（如微信、支付宝），供支持该字段的记账软件判断支付平台、补默认账户。只取包名，不读屏幕文字，不申请应用列表权限；接收方不支持时会直接忽略。",
                                     checked = sourcePackage,
                                     onCheckedChange = {
                                         sourcePackage = it

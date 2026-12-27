@@ -81,8 +81,8 @@
 - Gitee 镜像：https://gitee.com/mohanli1/bee-count-plus
 - Gitee Releases：https://gitee.com/mohanli1/bee-count-plus/releases
 
-当前版本：`v1.0.3`  
-APK SHA-256：`3529da538c4aec71ac3e26522acf8fb21b3ccb28e53ac463ba76ae024c8a5744`
+当前版本：`v1.0.4`  
+APK SHA-256：`15d3fafc8035aac1f07d7985d8804e3309fc3862551818e8d45a6b30a72061b9`
 
 ## 更新方式
 
@@ -93,13 +93,17 @@ APK SHA-256：`3529da538c4aec71ac3e26522acf8fb21b3ccb28e53ac463ba76ae024c8a5744`
 
 ## 更新日志
 
+### v1.0.4 (5)
+
+- 调整「附带来源应用」的说明文案，改为通用表述，不再指向特定记账软件；功能不变
+
 ### v1.0.3 (4)
 
 - 新增「附带来源应用（默认关闭）」开关：
-  - 开启后，截屏分享时附带当前前台应用包名（extra：`beecount_source_package`），供自维护版蜜蜂记账判断支付平台并兜底默认账户
+  - 开启后，截屏分享时附带当前前台应用包名（extra：`beecount_source_package`），供支持该字段的记账软件判断支付平台并兜底默认账户
   - 只记录窗口切换时的包名，不读取屏幕内容，不申请应用列表权限
   - 自动过滤系统界面、桌面、输入法、相册 / 文件管理器；未知包名照传，由接收端白名单决定是否使用
-  - 旧版蜜蜂记账会直接忽略该 extra，不开启时行为与之前完全一致
+  - 不支持的记账软件会直接忽略该 extra，不开启时行为与之前完全一致
 
 ### v1.0.2 (3)
 
@@ -131,8 +135,8 @@ v1.0.0 使用作者签名（与 QuickGesturePlus 相同证书）：
 - 证书 SHA-256：`a511d458487825b9daa9185720ce8a9478fb2ec6dace61519e0f0aeb6ce2b23d`
 
 ```bash
-apksigner verify --print-certs BeeCountPlus-v1.0.3-release.apk
-sha256sum BeeCountPlus-v1.0.3-release.apk
+apksigner verify --print-certs BeeCountPlus-v1.0.4-release.apk
+sha256sum BeeCountPlus-v1.0.4-release.apk
 ```
 
 仓库不包含签名密钥。自行构建时请在本地创建 `keystore.properties`；没有该文件时构建出的 APK 未签名。
